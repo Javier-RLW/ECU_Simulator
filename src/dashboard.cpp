@@ -1,0 +1,100 @@
+#include "dashboard.h"
+
+#include "algorithm"
+#include "iostream"
+#include "iomanip"
+#include "cstdlib"
+
+const std::string Dashboard::estadoAtexto(EstadoECU estado) const
+{
+    switch(estado)
+    {
+        case EstadoECU::INIT:
+            return "INIT";
+
+        case EstadoECU::OPERATIONAL:
+            return "OPERATIONAL";
+
+        case EstadoECU::DEGRADED:
+            return "DEGRADED";
+
+        case EstadoECU::SAFE_STATE:
+            return "SAFE_STATE";
+    }
+
+    return "DESCONOCIDO";
+}
+
+
+void Dashboard::mostrarBarra(double valor, double minimo, double maximo, int ancho) const
+{
+    double proporcion = (valor - minimo)/(maximo - minimo);
+
+    proporcion = std::clamp(proporcion, 0.0, 1.0);
+
+    int cantidad = static_cast<int>(proporcion*ancho);
+
+    std::cout << "[";
+
+    for (int i = 0; i < ancho; i++)
+    {
+        if(i < cantidad)
+        {
+            std::cout << "#";
+        }
+        else
+        {
+            std::cout << "-";
+        }
+    }
+
+    std::cout << "]";
+
+}
+
+
+void Dashboard::mostrar(const Ecu& ecu) const
+{
+    system("clear");
+
+    std::cout << "===============================================================\n";
+
+    std::cout << "                         ECU DASHBOARD                         \n";
+
+    std::cout << "===============================================================\n";
+
+    std::cout << std::fixed << std::setprecision(2);
+
+    const std::vector<Sensor>& sensores = ecu.obtenerSensores();
+
+    std::for_each(
+        sensores.begin(), 
+        sensores.end(),
+        [&](const Sensor& sensor)
+        {
+            std::cout << std::left << std::setw(18) << sensor.obtenerNombre();
+
+            std::cout << std::right << std::setw(8) << sensor.obtenerValor() << " " 
+            << std::setw(6) << sensor.obtenerUnidad() << "  ";
+
+            mostrarBarra(sensor.obtenerValor(), sensor.obtenerMinimo(), sensor.obtenerMaximo(), 15);
+
+            if(!sensor.esValido())
+            {
+                std::cout << " [FALLA]";
+            }
+
+            std::cout << "\n";
+
+        }
+    );
+
+    std::cout << "---------------------------------------------------------------\n";
+
+    std::cout << "Estado ECU: " << estadoAtexto(ecu.obtenerEstado()) << "\n";
+
+    std::cout << "Sensores con falla: " << ecu.contarSensoresConFalla() << "\n";
+
+    std::cout << "===============================================================\n";
+
+}
