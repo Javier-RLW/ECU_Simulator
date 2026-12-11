@@ -1,4 +1,4 @@
-#include "/home/oscarg/ECU_Simulator_JX/include/VehicleSimulator.h"
+#include "VehicleSimulator.h"
 
 #include <algorithm>
 
